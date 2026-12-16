@@ -22,6 +22,22 @@ EOT
       read   = optional(string)
     }))
   }))
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.active_directory_domain_service_replica_sets : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.active_directory_domain_service_replica_sets : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
